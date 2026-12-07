@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if s else 'Новый' }} сеанс{% endblock %}
+{% block page_title %}{{ 'Редактирование сеанса' if s else 'Регистрация сеанса работы' }}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+<form method="post" class="row g-3">
+    <div class="col-md-6">
+        <label class="form-label">АРМ *</label>
+        <select name="computer_id" class="form-select" required>
+            <option value="">—</option>
+            {% for c in computers %}
+                <option value="{{ c.id }}" {{ 'selected' if s and s.computer_id == c.id }}>
+                    {{ c.hostname }} ({{ c.inventory_number }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Сотрудник *</label>
+        <select name="employee_id" class="form-select" required>
+            <option value="">—</option>
+            {% for e in employees %}
+                <option value="{{ e.id }}" {{ 'selected' if s and s.employee_id == e.id }}>{{ e.full_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Время входа *</label>
+        <input name="login_time" type="datetime-local" class="form-control" required
+               value="{{ s.login_time.strftime('%Y-%m-%dT%H:%M') if s and s.login_time }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Время выхода</label>
+        <input name="logout_time" type="datetime-local" class="form-control"
+               value="{{ s.logout_time.strftime('%Y-%m-%dT%H:%M') if s and s.logout_time }}">
+    </div>
+    <div class="col-12">
+        <label class="form-label">Примечание</label>
+        <input name="note" class="form-control" value="{{ s.note if s }}">
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary">Сохранить</button>
+        <a href="{{ url_for('sessions.list_sessions') }}" class="btn btn-outline-secondary">Отмена</a>
+    </div>
+</form>
+</div></div>
+{% endblock %}

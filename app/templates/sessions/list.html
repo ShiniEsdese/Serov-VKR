@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Сеансы работы{% endblock %}
+{% block page_title %}Журнал сеансов работы (учёт компьютерного времени){% endblock %}
+
+{% block content %}
+<div class="card mb-3"><div class="card-body">
+    <form class="row g-2 align-items-end" method="get">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">АРМ</label>
+            <select name="computer" class="form-select form-select-sm">
+                <option value="">— все —</option>
+                {% for c in computers %}
+                    <option value="{{ c.id }}" {{ 'selected' if comp_id == c.id }}>{{ c.hostname }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Сотрудник</label>
+            <select name="employee" class="form-select form-select-sm">
+                <option value="">— все —</option>
+                {% for e in employees %}
+                    <option value="{{ e.id }}" {{ 'selected' if emp_id == e.id }}>{{ e.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">С даты</label>
+            <input type="date" name="from" value="{{ d_from }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">По дату</label>
+            <input type="date" name="to" value="{{ d_to }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-sm btn-primary">Применить</button>
+            <a href="{{ url_for('sessions.create') }}" class="btn btn-sm btn-success">+ Сеанс</a>
+        </div>
+    </form>
+</div></div>
+
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Дата</th><th>АРМ</th><th>Сотрудник</th><th>Вход</th><th>Выход</th>
+        <th>Продолжительность</th><th></th></tr></thead>
+    <tbody>
+    {% for s in sessions %}
+        <tr>
+            <td>{{ s.work_date.strftime('%d.%m.%Y') }}</td>
+            <td>{{ s.computer.hostname }}</td>
+            <td>{{ s.employee.full_name }}</td>
+            <td>{{ s.login_time.strftime('%H:%M') }}</td>
+            <td>{{ s.logout_time.strftime('%H:%M') if s.logout_time else '—' }}</td>
+            <td><b>{{ s.duration_hhmm }}</b></td>
+            <td class="text-end"><a href="{{ url_for('sessions.edit', sid=s.id) }}"
+                  class="btn btn-sm btn-outline-secondary py-0">✎</a></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">Сеансы не найдены</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    <div class="card-footer d-flex justify-content-between small">
+        <span class="text-muted">Показано записей: {{ sessions|length }}</span>
+        <span>Суммарное время: <b>{{ total_hhmm }}</b></span>
+    </div>
+</div>
+{% endblock %}
