@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Сотрудники{% endblock %}
+{% block page_title %}Сотрудники учреждения{% endblock %}
+
+{% block content %}
+<div class="card mb-3"><div class="card-body">
+    <form class="row g-2 align-items-end" method="get">
+        <div class="col-md-4">
+            <label class="form-label small mb-1">Подразделение</label>
+            <select name="department" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">— все —</option>
+                {% for d in departments %}
+                    <option value="{{ d.id }}" {{ 'selected' if dep_id == d.id }}>{{ d.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-8 text-end">
+            <a href="{{ url_for('employees.create') }}" class="btn btn-sm btn-success">+ Добавить сотрудника</a>
+        </div>
+    </form>
+</div></div>
+
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>ФИО</th><th>Должность</th><th>Таб. №</th><th>Подразделение</th>
+        <th>АРМ</th><th></th></tr></thead>
+    <tbody>
+    {% for e in employees %}
+        <tr>
+            <td>{{ e.full_name }}</td>
+            <td>{{ e.position }}</td>
+            <td class="text-muted">{{ e.personnel_number }}</td>
+            <td>{{ e.department.name if e.department }}</td>
+            <td>{{ e.computers|length }}</td>
+            <td class="text-end"><a href="{{ url_for('employees.edit', eid=e.id) }}"
+                  class="btn btn-sm btn-outline-secondary">✎</a></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Сотрудники не найдены</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    <div class="card-footer text-muted small">Всего сотрудников: {{ employees|length }}</div>
+</div>
+{% endblock %}

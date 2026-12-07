@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Подразделения{% endblock %}
+{% block page_title %}Структурные подразделения{% endblock %}
+
+{% block content %}
+<div class="mb-3 text-end">
+    <a href="{{ url_for('employees.create_department') }}" class="btn btn-sm btn-success">+ Добавить подразделение</a>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Наименование</th><th>Руководитель</th><th>Размещение</th>
+        <th>Сотрудников</th><th>АРМ</th><th></th></tr></thead>
+    <tbody>
+    {% for d in departments %}
+        <tr>
+            <td>{{ d.name }}</td>
+            <td>{{ d.head }}</td>
+            <td class="text-muted">{{ d.location }}</td>
+            <td>{{ d.employees|length }}</td>
+            <td>{{ d.computers|length }}</td>
+            <td class="text-end"><a href="{{ url_for('employees.edit_department', did=d.id) }}"
+                  class="btn btn-sm btn-outline-secondary">✎</a></td>
+        </tr>
+    {% endfor %}
+    </tbody></table></div></div>
+{% endblock %}

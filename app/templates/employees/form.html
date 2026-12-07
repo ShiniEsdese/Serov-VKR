@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if e else 'Новый' }} сотрудник{% endblock %}
+{% block page_title %}{{ 'Редактирование сотрудника' if e else 'Добавление сотрудника' }}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+<form method="post" class="row g-3">
+    <div class="col-md-6">
+        <label class="form-label">ФИО *</label>
+        <input name="full_name" class="form-control" required value="{{ e.full_name if e }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Должность</label>
+        <input name="position" class="form-control" value="{{ e.position if e }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Табельный №</label>
+        <input name="personnel_number" class="form-control" value="{{ e.personnel_number if e }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Электронная почта</label>
+        <input name="email" class="form-control" value="{{ e.email if e }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Подразделение</label>
+        <select name="department_id" class="form-select">
+            <option value="">—</option>
+            {% for d in departments %}
+                <option value="{{ d.id }}" {{ 'selected' if e and e.department_id == d.id }}>{{ d.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary">Сохранить</button>
+        <a href="{{ url_for('employees.list_employees') }}" class="btn btn-outline-secondary">Отмена</a>
+    </div>
+</form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if d else 'Новое' }} подразделение{% endblock %}
+{% block page_title %}{{ 'Редактирование подразделения' if d else 'Добавление подразделения' }}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+<form method="post" class="row g-3">
+    <div class="col-md-6">
+        <label class="form-label">Наименование *</label>
+        <input name="name" class="form-control" required value="{{ d.name if d }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Руководитель</label>
+        <input name="head" class="form-control" value="{{ d.head if d }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Размещение</label>
+        <input name="location" class="form-control" value="{{ d.location if d }}">
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary">Сохранить</button>
+        <a href="{{ url_for('employees.list_departments') }}" class="btn btn-outline-secondary">Отмена</a>
+    </div>
+</form>
+</div></div>
+{% endblock %}
