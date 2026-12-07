@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}АИС «Учёт КВ и ПО»{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<nav class="sidebar">
+    <div class="brand">
+        АИС учёта КВ и ПО
+        <small>ФКУ «Администрация Одинцовского городского округа»</small>
+    </div>
+    <div class="nav-section">Мониторинг</div>
+    <ul class="nav flex-column">
+        <li><a class="nav-link {{ 'active' if request.endpoint == 'main.dashboard' }}"
+               href="{{ url_for('main.dashboard') }}"><span class="ico">▣</span>Дашборд</a></li>
+    </ul>
+    <div class="nav-section">Учёт компьютерного времени</div>
+    <ul class="nav flex-column">
+        <li><a class="nav-link {{ 'active' if request.blueprint == 'sessions' }}"
+               href="{{ url_for('sessions.list_sessions') }}"><span class="ico">⏱</span>Сеансы работы</a></li>
+        <li><a class="nav-link {{ 'active' if request.endpoint == 'reports.time_report' }}"
+               href="{{ url_for('reports.time_report') }}"><span class="ico">📊</span>Отчёт по времени</a></li>
+    </ul>
+    <div class="nav-section">Учёт программных средств</div>
+    <ul class="nav flex-column">
+        <li><a class="nav-link {{ 'active' if request.endpoint in ('software.list_software','software.detail','software.create','software.edit') }}"
+               href="{{ url_for('software.list_software') }}"><span class="ico">🗂</span>Реестр ПО</a></li>
+        <li><a class="nav-link {{ 'active' if request.endpoint == 'software.list_licenses' }}"
+               href="{{ url_for('software.list_licenses') }}"><span class="ico">🔑</span>Лицензии</a></li>
+        <li><a class="nav-link {{ 'active' if request.endpoint == 'reports.software_report' }}"
+               href="{{ url_for('reports.software_report') }}"><span class="ico">✔</span>Лицензионная чистота</a></li>
+        <li><a class="nav-link {{ 'active' if request.endpoint == 'reports.license_report' }}"
+               href="{{ url_for('reports.license_report') }}"><span class="ico">📄</span>Отчёт по лицензиям</a></li>
+    </ul>
+    <div class="nav-section">Справочники</div>
+    <ul class="nav flex-column">
+        <li><a class="nav-link {{ 'active' if request.blueprint == 'computers' }}"
+               href="{{ url_for('computers.list_computers') }}"><span class="ico">🖥</span>АРМ (компьютеры)</a></li>
+        <li><a class="nav-link {{ 'active' if request.endpoint == 'employees.list_employees' }}"
+               href="{{ url_for('employees.list_employees') }}"><span class="ico">👤</span>Сотрудники</a></li>
+        <li><a class="nav-link {{ 'active' if request.endpoint == 'employees.list_departments' }}"
+               href="{{ url_for('employees.list_departments') }}"><span class="ico">🏢</span>Подразделения</a></li>
+    </ul>
+    {% if current_user.is_admin %}
+    <div class="nav-section">Администрирование</div>
+    <ul class="nav flex-column">
+        <li><a class="nav-link {{ 'active' if request.blueprint == 'auth' and request.endpoint != 'auth.login' }}"
+               href="{{ url_for('auth.users') }}"><span class="ico">⚙</span>Пользователи</a></li>
+    </ul>
+    {% endif %}
+</nav>
+
+<div class="content">
+    <div class="topbar">
+        <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-muted small">{{ current_user.full_name }}
+                <span class="badge badge-soft-info">{{ current_user.role_title }}</span></span>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline-secondary">Выход</a>
+        </div>
+    </div>
+    <div class="page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show py-2" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</div>
+{% else %}
+    {% block fullscreen %}{% endblock %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script>
+    if (window.Chart) {
+        Chart.defaults.animation = false;
+        Chart.defaults.font.family = "system-ui, 'Segoe UI', Roboto, sans-serif";
+    }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
