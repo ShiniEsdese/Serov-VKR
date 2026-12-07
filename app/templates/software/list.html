@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Реестр ПО{% endblock %}
+{% block page_title %}Реестр программных средств{% endblock %}
+
+{% block content %}
+<div class="card mb-3"><div class="card-body">
+    <form class="row g-2 align-items-end" method="get">
+        <div class="col-md-4">
+            <label class="form-label small mb-1">Категория</label>
+            <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">— все —</option>
+                {% for k, v in category_titles.items() %}
+                    <option value="{{ k }}" {{ 'selected' if category == k }}>{{ v }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-8 text-end">
+            <a href="{{ url_for('software.create') }}" class="btn btn-sm btn-success">+ Добавить ПО</a>
+            <a href="{{ url_for('software.create_installation') }}" class="btn btn-sm btn-primary">+ Установка на АРМ</a>
+        </div>
+    </form>
+</div></div>
+
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Наименование</th><th>Версия</th><th>Издатель</th><th>Категория</th>
+        <th>Тип лицензии</th><th>Стоимость, руб.</th><th>Установок</th></tr></thead>
+    <tbody>
+    {% for s in items %}
+        <tr>
+            <td><a href="{{ url_for('software.detail', sid=s.id) }}">{{ s.name }}</a></td>
+            <td class="text-muted">{{ s.version }}</td>
+            <td>{{ s.vendor }}</td>
+            <td><span class="badge badge-soft-muted">{{ s.category_title }}</span></td>
+            <td>
+                {% if s.is_free %}<span class="badge badge-soft-info">{{ s.license_type_title }}</span>
+                {% else %}<span class="badge badge-soft-success">{{ s.license_type_title }}</span>{% endif %}
+            </td>
+            <td>{{ '{:,.0f}'.format(s.unit_cost).replace(',', ' ') if s.unit_cost else '—' }}</td>
+            <td>{{ s.installations|length }}</td>
+        </tr>
+    {% endfor %}
+    </tbody></table></div>
+    <div class="card-footer text-muted small">Всего наименований: {{ items|length }}</div>
+</div>
+{% endblock %}

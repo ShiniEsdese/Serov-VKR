@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Установка ПО на АРМ{% endblock %}
+{% block page_title %}Регистрация установки ПО на АРМ{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+<form method="post" class="row g-3">
+    <div class="col-md-6">
+        <label class="form-label">АРМ *</label>
+        <select name="computer_id" class="form-select" required>
+            <option value="">— выберите АРМ —</option>
+            {% for c in computers %}
+                <option value="{{ c.id }}" {{ 'selected' if preselect_computer == c.id }}>
+                    {{ c.hostname }} ({{ c.inventory_number }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Программный продукт *</label>
+        <select name="software_id" class="form-select" required>
+            <option value="">— выберите ПО —</option>
+            {% for s in software %}
+                <option value="{{ s.id }}">{{ s.full_name }} ({{ s.license_type_title }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Лицензия (для проприетарного ПО)</label>
+        <select name="license_id" class="form-select">
+            <option value="">— без лицензии / не требуется —</option>
+            {% for l in licenses %}
+                <option value="{{ l.id }}">{{ l.software.full_name }} — {{ l.license_key }}
+                    ({{ l.free_seats }} своб. мест)</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Дата установки</label>
+        <input name="installed_at" type="date" class="form-control">
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary">Зарегистрировать</button>
+        <a href="{{ url_for('software.list_software') }}" class="btn btn-outline-secondary">Отмена</a>
+    </div>
+</form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Лицензии{% endblock %}
+{% block page_title %}Реестр лицензий{% endblock %}
+
+{% block content %}
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Программный продукт</th><th>Ключ/№</th><th>Договор</th>
+        <th>Приобретена</th><th>Действует до</th><th>Мест</th><th>Занято</th>
+        <th>Стоимость, руб.</th><th>Состояние</th></tr></thead>
+    <tbody>
+    {% for l in licenses %}
+        <tr>
+            <td><a href="{{ url_for('software.detail', sid=l.software.id) }}">{{ l.software.full_name }}</a></td>
+            <td>{{ l.license_key }}</td>
+            <td class="small text-muted">{{ l.document }}</td>
+            <td>{{ l.acquired_at.strftime('%d.%m.%Y') if l.acquired_at }}</td>
+            <td>{{ l.expires_at.strftime('%d.%m.%Y') if l.expires_at else '—' }}</td>
+            <td>{{ l.seats }}</td>
+            <td>{{ l.used_seats }}</td>
+            <td>{{ '{:,.0f}'.format(l.cost).replace(',', ' ') if l.cost else '—' }}</td>
+            <td>
+                {% if l.is_perpetual %}<span class="badge badge-soft-info">Бессрочная</span>
+                {% elif l.is_expired %}<span class="badge badge-soft-danger">Просрочена</span>
+                {% elif l.days_left <= 30 %}<span class="badge badge-soft-warning">Истекает ({{ l.days_left }} дн.)</span>
+                {% else %}<span class="badge badge-soft-success">Действует</span>{% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody></table></div>
+    <div class="card-footer text-muted small">Всего лицензий: {{ licenses|length }}</div>
+</div>
+{% endblock %}
