@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}АРМ — АИС учёта КВ и ПО{% endblock %}
+{% block page_title %}Реестр автоматизированных рабочих мест{% endblock %}
+
+{% block content %}
+<div class="card mb-3"><div class="card-body">
+    <form class="row g-2 align-items-end" method="get">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Поиск</label>
+            <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm"
+                   placeholder="имя, инв. №, IP">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Подразделение</label>
+            <select name="department" class="form-select form-select-sm">
+                <option value="">— все —</option>
+                {% for d in departments %}
+                    <option value="{{ d.id }}" {{ 'selected' if dep_id == d.id }}>{{ d.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Статус</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">— все —</option>
+                {% for k, v in status_titles.items() %}
+                    <option value="{{ k }}" {{ 'selected' if status == k }}>{{ v }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-sm btn-primary">Применить</button>
+            <a href="{{ url_for('computers.list_computers') }}" class="btn btn-sm btn-outline-secondary">Сброс</a>
+            <a href="{{ url_for('computers.create') }}" class="btn btn-sm btn-success float-end">+ Добавить АРМ</a>
+        </div>
+    </form>
+</div></div>
+
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+    <thead><tr>
+        <th>Инв. №</th><th>Сетевое имя</th><th>IP-адрес</th><th>ОС</th>
+        <th>Подразделение</th><th>Ответственный</th><th>Статус</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for c in computers %}
+        <tr>
+            <td>{{ c.inventory_number }}</td>
+            <td><a href="{{ url_for('computers.detail', cid=c.id) }}">{{ c.hostname }}</a></td>
+            <td class="text-muted">{{ c.ip_address }}</td>
+            <td>{{ c.os_name }}</td>
+            <td>{{ c.department.name if c.department }}</td>
+            <td>{{ c.responsible.full_name if c.responsible }}</td>
+            <td>
+                {% if c.status == 'active' %}<span class="badge badge-soft-success">{{ c.status_title }}</span>
+                {% elif c.status == 'repair' %}<span class="badge badge-soft-warning">{{ c.status_title }}</span>
+                {% else %}<span class="badge badge-soft-muted">{{ c.status_title }}</span>{% endif %}
+            </td>
+            <td class="text-end"><a href="{{ url_for('computers.edit', cid=c.id) }}"
+                  class="btn btn-sm btn-outline-secondary">✎</a></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">АРМ не найдены</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    <div class="card-footer text-muted small">Всего записей: {{ computers|length }}</div>
+</div>
+{% endblock %}

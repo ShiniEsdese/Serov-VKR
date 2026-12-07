@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ c.hostname }} — АРМ{% endblock %}
+{% block page_title %}АРМ {{ c.hostname }} ({{ c.inventory_number }}){% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('computers.list_computers') }}" class="btn btn-sm btn-outline-secondary">← К списку</a>
+    <a href="{{ url_for('computers.edit', cid=c.id) }}" class="btn btn-sm btn-primary">Редактировать</a>
+    <a href="{{ url_for('software.create_installation', computer=c.id) }}" class="btn btn-sm btn-success">+ Установить ПО</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card"><div class="card-header">Технические характеристики</div>
+            <table class="table table-sm mb-0">
+                <tr><th class="text-muted" style="width:45%">Сетевое имя</th><td>{{ c.hostname }}</td></tr>
+                <tr><th class="text-muted">Инвентарный №</th><td>{{ c.inventory_number }}</td></tr>
+                <tr><th class="text-muted">IP-адрес</th><td>{{ c.ip_address }}</td></tr>
+                <tr><th class="text-muted">MAC-адрес</th><td>{{ c.mac_address }}</td></tr>
+                <tr><th class="text-muted">Процессор</th><td>{{ c.cpu }}</td></tr>
+                <tr><th class="text-muted">ОЗУ</th><td>{{ c.ram_gb }} ГБ</td></tr>
+                <tr><th class="text-muted">Накопитель</th><td>{{ c.disk_gb }} ГБ</td></tr>
+                <tr><th class="text-muted">ОС</th><td>{{ c.os_name }}</td></tr>
+                <tr><th class="text-muted">Подразделение</th><td>{{ c.department.name if c.department }}</td></tr>
+                <tr><th class="text-muted">Ответственный</th><td>{{ c.responsible.full_name if c.responsible }}</td></tr>
+                <tr><th class="text-muted">Дата ввода</th><td>{{ c.commissioned_at.strftime('%d.%m.%Y') if c.commissioned_at }}</td></tr>
+                <tr><th class="text-muted">Статус</th><td>{{ c.status_title }}</td></tr>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card mb-3"><div class="card-header">Установленное программное обеспечение
+            ({{ c.installations|length }})</div>
+            <div class="table-responsive"><table class="table table-sm table-hover mb-0">
+                <thead><tr><th>Программный продукт</th><th>Тип лицензии</th><th>Лицензионная чистота</th></tr></thead>
+                <tbody>
+                {% for i in c.installations %}
+                    <tr>
+                        <td><a href="{{ url_for('software.detail', sid=i.software.id) }}">{{ i.software.full_name }}</a></td>
+                        <td class="small text-muted">{{ i.software.license_type_title }}</td>
+                        <td>
+                            {% if i.legal_status == 'licensed' %}<span class="badge badge-soft-success">{{ i.legal_status_title }}</span>
+                            {% elif i.legal_status == 'free' %}<span class="badge badge-soft-info">{{ i.legal_status_title }}</span>
+                            {% elif i.legal_status == 'expired' %}<span class="badge badge-soft-warning">{{ i.legal_status_title }}</span>
+                            {% else %}<span class="badge badge-soft-danger">{{ i.legal_status_title }}</span>{% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="3" class="text-center text-muted py-3">ПО не зарегистрировано</td></tr>
+                {% endfor %}
+                </tbody></table></div>
+        </div>
+        <div class="card"><div class="card-header">Последние сеансы работы</div>
+            <div class="table-responsive"><table class="table table-sm table-hover mb-0">
+                <thead><tr><th>Дата</th><th>Сотрудник</th><th>Вход</th><th>Выход</th><th>Время</th></tr></thead>
+                <tbody>
+                {% for s in sessions %}
+                    <tr><td>{{ s.work_date.strftime('%d.%m.%Y') }}</td>
+                        <td>{{ s.employee.full_name }}</td>
+                        <td>{{ s.login_time.strftime('%H:%M') }}</td>
+                        <td>{{ s.logout_time.strftime('%H:%M') if s.logout_time }}</td>
+                        <td><b>{{ s.duration_hhmm }}</b></td></tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">Сеансы не зарегистрированы</td></tr>
+                {% endfor %}
+                </tbody></table></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

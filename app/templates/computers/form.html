@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if c else 'Новое' }} АРМ{% endblock %}
+{% block page_title %}{{ 'Редактирование АРМ' if c else 'Регистрация нового АРМ' }}{% endblock %}
+
+{% block content %}
+<div class="card"><div class="card-body">
+<form method="post" class="row g-3">
+    <div class="col-md-4">
+        <label class="form-label">Инвентарный № *</label>
+        <input name="inventory_number" class="form-control" required value="{{ c.inventory_number if c }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Сетевое имя *</label>
+        <input name="hostname" class="form-control" required value="{{ c.hostname if c }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Статус</label>
+        <select name="status" class="form-select">
+            {% for k, v in status_titles.items() %}
+                <option value="{{ k }}" {{ 'selected' if c and c.status == k }}>{{ v }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">IP-адрес</label>
+        <input name="ip_address" class="form-control" value="{{ c.ip_address if c }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">MAC-адрес</label>
+        <input name="mac_address" class="form-control" value="{{ c.mac_address if c }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Операционная система</label>
+        <input name="os_name" class="form-control" value="{{ c.os_name if c }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Процессор</label>
+        <input name="cpu" class="form-control" value="{{ c.cpu if c }}">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">ОЗУ, ГБ</label>
+        <input name="ram_gb" type="number" class="form-control" value="{{ c.ram_gb if c }}">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Диск, ГБ</label>
+        <input name="disk_gb" type="number" class="form-control" value="{{ c.disk_gb if c }}">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Дата ввода в эксплуатацию</label>
+        <input name="commissioned_at" type="date" class="form-control"
+               value="{{ c.commissioned_at.strftime('%Y-%m-%d') if c and c.commissioned_at }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Подразделение</label>
+        <select name="department_id" class="form-select">
+            <option value="">—</option>
+            {% for d in departments %}
+                <option value="{{ d.id }}" {{ 'selected' if c and c.department_id == d.id }}>{{ d.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Ответственный сотрудник</label>
+        <select name="responsible_id" class="form-select">
+            <option value="">—</option>
+            {% for e in employees %}
+                <option value="{{ e.id }}" {{ 'selected' if c and c.responsible_id == e.id }}>{{ e.full_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary">Сохранить</button>
+        <a href="{{ url_for('computers.list_computers') }}" class="btn btn-outline-secondary">Отмена</a>
+    </div>
+</form>
+</div></div>
+{% endblock %}
