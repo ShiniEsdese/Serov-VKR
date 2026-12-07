@@ -1,0 +1,187 @@
+/* Стили АИС «Учёт компьютерного времени и программных средств ЛВС» */
+:root {
+    --brand: #0d4d8c;
+    --brand-dark: #093a6b;
+    --sidebar-w: 250px;
+}
+
+body {
+    background: #f4f6f9;
+    font-size: 0.95rem;
+}
+
+/* Боковое меню навигации */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+    color: #fff;
+    overflow-y: auto;
+    z-index: 1030;
+}
+
+.sidebar .brand {
+    padding: 18px 18px 14px;
+    font-weight: 700;
+    font-size: 1.02rem;
+    line-height: 1.25;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.sidebar .brand small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.74rem;
+    opacity: 0.8;
+    margin-top: 4px;
+}
+
+.sidebar .nav-section {
+    padding: 14px 18px 4px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.6;
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.88);
+    padding: 8px 18px;
+    border-left: 3px solid transparent;
+    border-radius: 0;
+}
+
+.sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.sidebar .nav-link.active {
+    background: rgba(255, 255, 255, 0.14);
+    border-left-color: #ffc107;
+    color: #fff;
+    font-weight: 600;
+}
+
+.sidebar .nav-link .ico {
+    display: inline-block;
+    width: 22px;
+    text-align: center;
+    margin-right: 6px;
+}
+
+/* Основная область */
+.content {
+    margin-left: var(--sidebar-w);
+    padding: 0;
+}
+
+.topbar {
+    background: #fff;
+    border-bottom: 1px solid #e3e7ee;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.page {
+    padding: 22px 24px 40px;
+}
+
+.page-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #1f2d3d;
+    margin: 0;
+}
+
+/* Карточки показателей (KPI) */
+.kpi-card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(16, 30, 54, 0.08);
+}
+
+.kpi-card .kpi-value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.kpi-card .kpi-label {
+    color: #6b7a90;
+    font-size: 0.82rem;
+}
+
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(16, 30, 54, 0.07);
+}
+
+.card-header {
+    background: #fff;
+    border-bottom: 1px solid #eef1f6;
+    font-weight: 600;
+    color: #2a3a4d;
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.55rem 0.6rem;
+}
+
+.table thead th {
+    background: #f1f4f9;
+    color: #56657a;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid #e3e8f0;
+}
+
+.badge-soft-success { background: #e3f5ec; color: #1b7a45; }
+.badge-soft-warning { background: #fff4e0; color: #9a6500; }
+.badge-soft-danger  { background: #fde8e8; color: #b3261e; }
+.badge-soft-info    { background: #e4f0fb; color: #135b9e; }
+.badge-soft-muted   { background: #eceef2; color: #5a6675; }
+
+.login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+}
+
+.login-card {
+    width: 400px;
+    max-width: 92vw;
+    border-radius: 12px;
+}
+
+.login-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    background: var(--brand);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+    margin: 0 auto 12px;
+}
