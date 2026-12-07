@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Отчёт по компьютерному времени{% endblock %}
+{% block page_title %}Отчёт по компьютерному времени{% endblock %}
+
+{% block content %}
+<div class="card mb-3"><div class="card-body">
+    <form class="row g-2 align-items-end" method="get">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Группировка</label>
+            <select name="group" class="form-select form-select-sm">
+                <option value="employee" {{ 'selected' if group_by == 'employee' }}>По сотрудникам</option>
+                <option value="department" {{ 'selected' if group_by == 'department' }}>По подразделениям</option>
+                <option value="computer" {{ 'selected' if group_by == 'computer' }}>По АРМ</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">С даты</label>
+            <input type="date" name="from" value="{{ date_from }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">По дату</label>
+            <input type="date" name="to" value="{{ date_to }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-sm btn-primary">Сформировать</button>
+            <a href="{{ url_for('reports.time_report', group=group_by, from=date_from, to=date_to, export='csv') }}"
+               class="btn btn-sm btn-outline-success">Выгрузка CSV</a>
+        </div>
+    </form>
+</div></div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-header">
+            Период: {{ date_from.strftime('%d.%m.%Y') }} — {{ date_to.strftime('%d.%m.%Y') }}</div>
+            <div class="table-responsive"><table class="table table-hover mb-0">
+                <thead><tr><th>Объект учёта</th><th class="text-end">Сеансов</th>
+                    <th class="text-end">Время, ч:мм</th><th class="text-end">Доля</th></tr></thead>
+                <tbody>
+                {% for name, cnt, mins in rows %}
+                    <tr><td>{{ name }}</td>
+                        <td class="text-end">{{ cnt }}</td>
+                        <td class="text-end"><b>{{ mins // 60 }}:{{ '%02d'|format(mins % 60) }}</b></td>
+                        <td class="text-end text-muted">
+                            {{ '%.1f'|format(100 * mins / total_minutes if total_minutes else 0) }}%</td></tr>
+                {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">Нет данных за период</td></tr>
+                {% endfor %}
+                </tbody>
+                <tfoot><tr class="table-light"><th>Итого</th>
+                    <th class="text-end">{{ rows|sum(attribute=1) }}</th>
+                    <th class="text-end">{{ total_minutes // 60 }}:{{ '%02d'|format(total_minutes % 60) }}</th>
+                    <th></th></tr></tfoot>
+            </table></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-header">Распределение времени</div>
+            <div class="card-body"><canvas id="repChart" height="240"></canvas></div></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('repChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ rows|map(attribute=0)|list|tojson }},
+        datasets: [{ label: 'Часов', data: {{ rows|map(attribute=2)|list|tojson }}.map(m => +(m/60).toFixed(1)),
+            backgroundColor: '#0d4d8c', borderRadius: 4 }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}
